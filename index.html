@@ -1,13 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Warehouse stock monitor</title>
+  <title>Моніторинг складських запасів</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <main class="page">
+    <h1>Моніторинг складських запасів</h1>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <section id="content" hidden>
+      <dl id="totals" class="totals">
+        <div class="totals__item">
+          <dt>Товарів</dt>
+          <dd id="total-count">0</dd>
+        </div>
+        <div class="totals__item totals__item--reorder">
+          <dt>Потребують дозамовлення</dt>
+          <dd id="total-reorder">0</dd>
+        </div>
+        <div class="totals__item">
+          <dt>Вартість запасів</dt>
+          <dd id="total-value">0</dd>
+        </div>
+      </dl>
+
+      <div class="table-wrap">
+        <table class="products">
+          <thead>
+            <tr>
+              <th scope="col">Назва</th>
+              <th scope="col">Категорія</th>
+              <th scope="col">Постачальник</th>
+              <th scope="col" class="num">Ціна</th>
+              <th scope="col" class="num">Залишок</th>
+              <th scope="col">Статус</th>
+            </tr>
+          </thead>
+          <tbody id="products-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script src="js/product.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

@@ -16,6 +16,20 @@ class Product {
     this.discontinued = discontinued;
   }
 
+  get stockValue() {
+    return Math.round(this.unitPrice * this.unitsInStock * 100) / 100;
+  }
+
+  get status() {
+    if (this.discontinued) return { text: 'Знято з продажу', kind: 'discontinued' };
+    if (this.needsReorder()) return { text: 'Дозамовити', kind: 'reorder' };
+    return { text: 'В наявності', kind: 'ok' };
+  }
+
+  needsReorder() {
+    return !this.discontinued && this.unitsInStock <= this.reorderLevel;
+  }
+
   /** Maps a raw OData entity to a Product. */
   static fromOData(raw) {
     return new Product({
