@@ -10,7 +10,7 @@
   <main class="page">
     <h1>Моніторинг складських запасів</h1>
 
-    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    <div id="state" class="state" role="status" aria-live="polite" hidden></div>
 
     <section id="content" hidden>
       <dl id="totals" class="totals">
@@ -27,6 +27,31 @@
           <dd id="total-value">0</dd>
         </div>
       </dl>
+
+      <form id="filters" class="filters" role="search">
+        <label class="filters__field">
+          <span>Пошук за назвою</span>
+          <input id="search" type="search" placeholder="Наприклад, chai" autocomplete="off">
+        </label>
+
+        <label class="filters__field">
+          <span>Категорія</span>
+          <select id="category">
+            <option value="">Усі категорії</option>
+          </select>
+        </label>
+
+        <label class="filters__field">
+          <span>Сортування</span>
+          <select id="sort">
+            <option value="">Без сортування</option>
+            <option value="unitPrice:asc">Ціна: від дешевших</option>
+            <option value="unitPrice:desc">Ціна: від дорожчих</option>
+            <option value="unitsInStock:asc">Залишок: від меншого</option>
+            <option value="unitsInStock:desc">Залишок: від більшого</option>
+          </select>
+        </label>
+      </form>
 
       <div class="table-wrap">
         <table class="products">

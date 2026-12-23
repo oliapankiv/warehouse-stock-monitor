@@ -40,7 +40,7 @@ h1 {
 }
 
 /* Loading / error */
-.status {
+.state {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -50,16 +50,16 @@ h1 {
   border: 1px solid var(--border);
 }
 
-.status[hidden] {
+.state[hidden] {
   display: none;
 }
 
-.status p {
+.state p {
   margin: 0;
   flex: 1;
 }
 
-.status--error {
+.state--error {
   background: var(--error-bg);
   border-color: #f5b5b5;
   color: var(--error-text);
@@ -208,3 +208,40 @@ h1 {
   background: #e4e7eb;
   color: var(--muted);
 }
+
+/* Filters */
+/* same grid as .totals, so the three fields line up with the three cards */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.filters__field input,
+.filters__field select {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.filters__field input:focus-visible,
+.filters__field select:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+

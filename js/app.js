@@ -4,13 +4,19 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 const integer = new Intl.NumberFormat('en-US');
 
 const elements = {
-  status: document.getElementById('status'),
+  state: document.getElementById('state'),
   content: document.getElementById('content'),
   body: document.getElementById('products-body'),
   totalCount: document.getElementById('total-count'),
   totalReorder: document.getElementById('total-reorder'),
   totalValue: document.getElementById('total-value'),
+  filters: document.getElementById('filters'),
+  searchInput: document.getElementById('search'),
+  categorySelect: document.getElementById('category'),
+  sortSelect: document.getElementById('sort'),
 };
+
+let products = [];
 
 function createCell(text, className) {
   const cell = document.createElement('td');
@@ -55,40 +61,44 @@ function renderTotals(visible) {
   elements.totalValue.textContent = currency.format(Math.round(value * 100) / 100);
 }
 
-function renderProducts(visibleProducts) {
-  if (visibleProducts.length === 0) {
-    const tr = document.createElement('tr');
-    const td = createCell('Немає товарів для відображення.', 'empty');
+function createEmptyRow() {
+  const tr = document.createElement('tr');
+  const td = createCell('Немає товарів для відображення.', 'empty');
 
-    td.colSpan = 6;
-    tr.append(td);
-    elements.body.replaceChildren(tr);
-  } else {
-    elements.body.replaceChildren(...visibleProducts.map(createRow));
-  }
+  td.colSpan = 6;
+  tr.append(td);
 
-  renderTotals(visibleProducts);
+  return tr;
+}
+
+function renderProducts(visible) {
+  const rows = visible.length > 0 ? visible.map(createRow) : [createEmptyRow()];
+
+  elements.body.replaceChildren(...rows);
+  renderTotals(visible);
+}
+
+/** Shows the loading or error panel in place of the table. */
+function showState(kind, ...children) {
+  elements.state.className = `state state--${kind}`;
+  elements.state.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  elements.state.replaceChildren(...children);
+  elements.state.hidden = false;
+  elements.content.hidden = true;
 }
 
 function showLoading() {
-  elements.content.hidden = true;
-  elements.status.className = 'status status--loading';
-
   const spinner = document.createElement('span');
   spinner.className = 'spinner';
   spinner.setAttribute('aria-hidden', 'true');
 
   const text = document.createElement('span');
   text.textContent = 'Завантаження товарів…';
-  elements.status.replaceChildren(spinner, text);
-  elements.status.hidden = false;
+
+  showState('loading', spinner, text);
 }
 
 function showError(error) {
-  elements.content.hidden = true;
-  elements.status.className = 'status status--error';
-  elements.status.setAttribute('role', 'alert');
-
   const message = document.createElement('p');
   message.textContent = `Не вдалося завантажити товари: ${error.message}`;
 
@@ -98,24 +108,60 @@ function showError(error) {
   retry.textContent = 'Спробувати ще раз';
   retry.addEventListener('click', load);
 
-  elements.status.replaceChildren(message, retry);
-  elements.status.hidden = false;
+  showState('error', message, retry);
   retry.focus();
 }
 
 function showContent() {
-  elements.status.hidden = true;
-  elements.status.setAttribute('role', 'status');
-  elements.status.replaceChildren();
+  elements.state.hidden = true;
+  elements.state.replaceChildren();
   elements.content.hidden = false;
 }
+
+/** Applies the search, category and sort controls to the loaded products. */
+function getVisibleProducts() {
+  const query = elements.searchInput.value.trim().toLocaleLowerCase();
+  const categoryId = elements.categorySelect.value === '' ? null : Number(elements.categorySelect.value);
+  const [sortKey, direction] = elements.sortSelect.value.split(':');
+
+  const visible = products.filter(product =>
+    (categoryId === null || product.categoryId === categoryId) &&
+    (!query || product.name.toLocaleLowerCase().includes(query))
+  );
+
+  if (sortKey) {
+    const sign = direction === 'desc' ? -1 : 1;
+
+    visible.sort((a, b) => sign * (a[sortKey] - b[sortKey]) || a.name.localeCompare(b.name));
+  }
+
+  return visible;
+}
+
+function render() {
+  renderProducts(getVisibleProducts());
+}
+
+function renderCategoryOptions() {
+  const categories = new Map(products.map((product) => [product.categoryId, product.categoryName]));
+  const options = [...categories]
+    .sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB))
+    .map(([id, name]) => new Option(name, id));
+
+  elements.categorySelect.replaceChildren(new Option('Усі категорії', ''), ...options);
+}
+
+// "input" fires both for typing and for select changes, and bubbles up to the form
+elements.filters.addEventListener('input', render);
+elements.filters.addEventListener('submit', event => event.preventDefault());
 
 async function load() {
   showLoading();
 
   try {
-    const products = await loadProducts();
-    renderProducts(products);
+    products = await loadProducts();
+    renderCategoryOptions();
+    render();
     showContent();
   } catch (error) {
     console.error(error);
