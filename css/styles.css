@@ -148,6 +148,12 @@ h1 {
   padding: 10px 12px;
   text-align: left;
   border-bottom: 1px solid var(--border);
+}
+
+/* long names and suppliers wrap; numbers and the status badge stay on one line */
+.products .num,
+.products .badge,
+.products th {
   white-space: nowrap;
 }
 
@@ -245,3 +251,168 @@ h1 {
   border-color: var(--accent);
 }
 
+
+/* Phones: tighter spacing, compact totals */
+@media (max-width: 640px) {
+  .page {
+    padding: 16px 12px 32px;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+    margin-bottom: 16px;
+  }
+
+  .state {
+    flex-wrap: wrap;
+  }
+
+  .state p {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* compact totals: the two counts side by side, the stock value on its own row */
+  .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .totals__item:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .totals__item {
+    padding: 8px 12px;
+  }
+
+  .totals dt {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .totals dd {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+
+  /* 16px stops iOS Safari from zooming in when a field gets focus */
+  .filters__field input,
+  .filters__field select {
+    font-size: 1rem;
+  }
+}
+
+/* Below the width the six columns need, table rows become cards */
+@media (max-width: 860px) {
+  .table-wrap {
+    overflow: visible;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .products,
+  .products tbody,
+  .products tr,
+  .products td {
+    display: block;
+  }
+
+  /* headers stay available to screen readers, the cells carry their labels instead */
+  .products thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .products tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    column-gap: 12px;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .products td,
+  .products tbody tr:last-child td {
+    padding: 4px 0;
+    border-bottom: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: none;
+  }
+
+  /* name as the card title, status badge in the top-right corner */
+  .products td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .products td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* the other cells are "label ……… value" lines */
+  .products td:not(:first-child):not(:last-child) {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+    border-top: 1px solid var(--border);
+  }
+
+  .products td:not(:first-child):not(:last-child)::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .products td.empty {
+    grid-column: 1 / -1;
+    padding: 8px 0;
+    font-size: 1rem;
+    font-weight: normal;
+  }
+
+  .products tr.row--reorder {
+    background: var(--reorder-bg);
+    border-left: 4px solid var(--reorder-edge);
+  }
+
+  .row--reorder td,
+  .row--reorder td:first-child {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* Tablets: two cards per row */
+@media (min-width: 641px) and (max-width: 860px) {
+  .products tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .products tr {
+    margin-bottom: 0;
+  }
+
+  .products tr:has(td.empty) {
+    grid-column: 1 / -1;
+  }
+}

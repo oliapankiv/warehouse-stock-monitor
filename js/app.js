@@ -18,6 +18,9 @@ const elements = {
 
 let products = [];
 
+/** Column headers, used as cell labels when the table turns into cards on small screens. */
+const columnLabels = [...document.querySelectorAll('.products thead th')].map(th => th.textContent.trim());
+
 function createCell(text, className) {
   const cell = document.createElement('td');
   cell.textContent = text;
@@ -48,6 +51,8 @@ function createRow(product) {
     createCell(integer.format(product.unitsInStock), 'num'),
     statusCell
   );
+
+  [...tr.cells].forEach((cell, index) => cell.dataset.label = columnLabels[index]);
 
   return tr;
 }
