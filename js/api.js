@@ -14,19 +14,38 @@ async function fetchJson(url) {
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      signal: controller.signal
-    });
+    let response;
+
+    try {
+      response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Немає з'єднання з сервером");
+      }
+
+      throw error;
+    }
 
     if (!response.ok) {
       throw new Error(`Сервер відповів зі статусом ${response.status} ${response.statusText}`);
     }
 
-    return await response.json();
+    try {
+      return await response.json();
+    } catch (error) {
+      // the body is not JSON, e.g. an HTML page from a proxy or a Wi-Fi login page
+      if (error instanceof SyntaxError) {
+        throw new Error('Сервер повернув некоректні дані');
+      }
+
+      throw error;
+    }
   } catch (error) {
     if (error.name === 'AbortError') {
-      throw new Error('Сервер не відповів за 10 секунд');
+      throw new Error(`Сервер не відповів за ${REQUEST_TIMEOUT_MS / 1000} секунд`);
     }
 
     throw error;
@@ -43,7 +62,7 @@ async function loadProducts() {
   while (url) {
     const list = await fetchJson(url);
 
-    if (!Array.isArray(list.value)) {
+    if (!Array.isArray(list?.value)) {
       throw new Error('Неочікуваний формат відповіді сервісу');
     }
 
