@@ -1,7 +1,7 @@
 'use strict';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const integer = new Intl.NumberFormat('en-US');
+const integer = new Intl.NumberFormat('uk-UA');
 
 const elements = {
   state: document.getElementById('state'),
