@@ -1,6 +1,7 @@
 'use strict';
 
 const ROOT_URL = 'https://services.odata.org/V4/Northwind/Northwind.svc/';
+/** Time limit for the whole load, all pages. */
 const REQUEST_TIMEOUT_MS = 10000;
 
 /** Products with the fields we need, plus the category and the supplier pulled in through $expand (one request instead of three) */
@@ -9,18 +10,12 @@ const PRODUCTS_QUERY =
   'UnitsInStock,UnitsOnOrder,ReorderLevel,Discontinued' +
   '&$expand=Category($select=CategoryName),Supplier($select=CompanyName,Country)';
 
-async function fetchJson(url) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
+async function fetchJson(url, signal) {
   try {
     let response;
 
     try {
-      response = await fetch(url, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal
-      });
+      response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
     } catch (error) {
       if (error instanceof TypeError) {
         throw new Error("Немає з'єднання з сервером");
@@ -44,23 +39,23 @@ async function fetchJson(url) {
       throw error;
     }
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error(`Сервер не відповів за ${REQUEST_TIMEOUT_MS / 1000} секунд`);
+    // AbortSignal.timeout() aborts with a "TimeoutError"
+    if (error.name === 'TimeoutError') {
+      throw new Error(`Сервер не відповів за ${LOAD_TIMEOUT_MS / 1000} секунд`);
     }
 
     throw error;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
 /** The service returns 20 entities per page and puts the link to the next page in "@odata.nextLink", so we follow it until it is gone. */
 async function loadProducts() {
   const products = [];
+  const signal = AbortSignal.timeout(LOAD_TIMEOUT_MS);
   let url = new URL(PRODUCTS_QUERY, ROOT_URL).href;
 
   while (url) {
-    const list = await fetchJson(url);
+    const list = await fetchJson(url, signal);
 
     if (!Array.isArray(list?.value)) {
       throw new Error('Неочікуваний формат відповіді сервісу');
