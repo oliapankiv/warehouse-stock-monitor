@@ -32,11 +32,10 @@ function createCell(text, className) {
 
 function createRow(product) {
   const tr = document.createElement('tr');
-
-  if (product.needsReorder()) tr.classList.add('row--reorder');
-  if (product.discontinued) tr.classList.add('row--discontinued');
-
   const status = product.status;
+
+  if (status.kind !== 'ok') tr.classList.add(`row--${status.kind}`);
+
   const badge = document.createElement('span');
   badge.className = `badge badge--${status.kind}`;
   badge.textContent = status.text;
@@ -63,7 +62,7 @@ function renderTotals(visible) {
 
   elements.totalCount.textContent = integer.format(visible.length);
   elements.totalReorder.textContent = integer.format(reorderCount);
-  elements.totalValue.textContent = currency.format(Math.round(value * 100) / 100);
+  elements.totalValue.textContent = currency.format(value);
 }
 
 function createEmptyRow() {

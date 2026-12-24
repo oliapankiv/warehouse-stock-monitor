@@ -41,7 +41,7 @@ async function fetchJson(url, signal) {
   } catch (error) {
     // AbortSignal.timeout() aborts with a "TimeoutError"
     if (error.name === 'TimeoutError') {
-      throw new Error(`Сервер не відповів за ${LOAD_TIMEOUT_MS / 1000} секунд`);
+      throw new Error(`Сервер не відповів за ${REQUEST_TIMEOUT_MS / 1000} секунд`);
     }
 
     throw error;
@@ -51,7 +51,7 @@ async function fetchJson(url, signal) {
 /** The service returns 20 entities per page and puts the link to the next page in "@odata.nextLink", so we follow it until it is gone. */
 async function loadProducts() {
   const products = [];
-  const signal = AbortSignal.timeout(LOAD_TIMEOUT_MS);
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   let url = new URL(PRODUCTS_QUERY, ROOT_URL).href;
 
   while (url) {
